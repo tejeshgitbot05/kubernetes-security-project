@@ -1,0 +1,14 @@
+FinServ Digital - Restricted Pod Security Verification
+Date: 21 December 2026
+Cluster: finserv-platform
+Namespace: dev-payments
+Pod: secure-pod-template
+Pod status: Running
+Readiness: True
+Restart count: 0
+runAsNonRoot: true
+allowPrivilegeEscalation: false
+capabilities.drop: ALL
+seccompProfile: RuntimeDefault
+Server-side dry-run: Passed
+Actual pod deployment: Passed

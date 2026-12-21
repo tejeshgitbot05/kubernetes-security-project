@@ -1,0 +1,95 @@
+﻿apiVersion: v1
+kind: Namespace
+metadata:
+  name: dev-payments
+  labels:
+    environment: development
+    domain: payments
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dev-risk
+  labels:
+    environment: development
+    domain: risk
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dev-customer
+  labels:
+    environment: development
+    domain: customer
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dev-platform
+  labels:
+    environment: development
+    domain: platform
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: staging-payments
+  labels:
+    environment: staging
+    domain: payments
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: staging-risk
+  labels:
+    environment: staging
+    domain: risk
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: staging-customer
+  labels:
+    environment: staging
+    domain: customer
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: staging-platform
+  labels:
+    environment: staging
+    domain: platform
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod-payments
+  labels:
+    environment: production
+    domain: payments
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod-risk
+  labels:
+    environment: production
+    domain: risk
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod-customer
+  labels:
+    environment: production
+    domain: customer
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod-platform
+  labels:
+    environment: production
+    domain: platform

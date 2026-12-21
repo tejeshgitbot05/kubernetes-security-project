@@ -8,11 +8,11 @@ The objective is to replace an insecure legacy VM-based environment with a secur
 
 ## Business Context
 
-- Organisation: FinServ Digital
-- Microservices: 20
-- Daily transactions: 180,000
-- Active users: 2.4 million
-- Compliance target: RBI-regulated environment and PCI-DSS Level 1 requirements
+* Organisation: FinServ Digital
+* Microservices: 20
+* Daily transactions: 180,000
+* Active users: 2.4 million
+* Compliance target: RBI-regulated environment and PCI-DSS Level 1 requirements
 
 ## Project Objectives
 
@@ -30,33 +30,33 @@ The objective is to replace an insecure legacy VM-based environment with a secur
 
 ## Application Domains
 
-- Payments
-- Risk
-- Customer
-- Platform
+* Payments
+* Risk
+* Customer
+* Platform
 
 ## Technology Stack
 
-- Windows PowerShell
-- Git and GitHub
-- Kubernetes
-- kubectl
-- Helm
-- HashiCorp Vault
-- Falco
-- Trivy
-- Cosign
-- Prometheus
-- Grafana
-- Kyverno
+* Windows PowerShell
+* Git and GitHub
+* Kubernetes
+* kubectl
+* Helm
+* HashiCorp Vault
+* Falco
+* Trivy
+* Cosign
+* Prometheus
+* Grafana
+* Kyverno
 
 ## Repository Structure
 
-- docs/: Architecture, security, compliance and operations documentation.
-- k8s/: Kubernetes manifests and security configurations.
-- helm/: Helm chart templates and environment values.
-- Dockerfiles/: Container build definitions.
-- scripts/: Validation and automation scripts.
+* docs/: Architecture, security, compliance and operations documentation.
+* k8s/: Kubernetes manifests and security configurations.
+* helm/: Helm chart templates and environment values.
+* Dockerfiles/: Container build definitions.
+* scripts/: Validation and automation scripts.
 
 ## Implementation Approach
 
@@ -69,3 +69,8 @@ are not claimed by this project.
 ## Project Status
 
 Day 1 - Workspace and repository structure created.
+
+Local three-node Kubernetes cluster (Kind) created and verified.
+
+Git repository initialized; GitHub remote connection pending.
+
