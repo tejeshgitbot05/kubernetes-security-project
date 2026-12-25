@@ -1,0 +1,19 @@
+﻿apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-payment-gateway-to-transaction-processor
+  namespace: dev-payments
+spec:
+  podSelector:
+    matchLabels:
+      app: payment-gateway
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: transaction-processor
+      ports:
+        - protocol: TCP
+          port: 8443
