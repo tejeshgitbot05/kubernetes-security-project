@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-gateway-vault-example
+  namespace: dev-payments
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-gateway-vault-example
+  template:
+    metadata:
+      labels:
+        app: payment-gateway-vault-example
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "payments-dev"
+        vault.hashicorp.com/agent-inject-secret-app-config: "secrets/data/dev/payments/payment-gateway"
+        vault.hashicorp.com/agent-inject-template-app-config: |
+          {{- with secret "secrets/data/dev/payments/payment-gateway" -}}
+          {{ .Data.data | toJSON }}
+          {{- end }}
+        vault.hashicorp.com/secret-volume-path: "/vault/secrets"
+        vault.hashicorp.com/agent-inject-token: "false"
+    spec:
+      serviceAccountName: payment-gateway
+      containers:
+        - name: payment-gateway
+          image: nginx:1.27
+          ports:
+            - containerPort: 8080
