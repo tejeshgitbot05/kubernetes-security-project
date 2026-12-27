@@ -1,0 +1,239 @@
+# Container Image Security Pipeline
+
+
+
+## 1. Purpose
+
+
+
+This document defines the container image security pipeline for the FinServ Digital Kubernetes platform.
+
+
+
+The pipeline aims to prevent vulnerable, untrusted, unsigned, or improperly built container images from reaching the Kubernetes environments.
+
+
+
+## 2. Security Objectives
+
+
+
+- Build container images using multi-stage Docker builds.
+
+- Use minimal and trusted base images.
+
+- Pin base images to specific versions and digests.
+
+- Run containers as non-root users.
+
+- Scan images for known vulnerabilities.
+
+- Fail the pipeline when Critical vulnerabilities are detected.
+
+- Sign approved images using Cosign.
+
+- Verify image signatures before deployment.
+
+- Enforce trusted image registries through admission control.
+
+
+
+## 3. Image Build Process
+
+
+
+1. Developer commits application source code.
+
+2. CI/CD pipeline performs static analysis and tests.
+
+3. Docker builds the container image.
+
+4. Image scanner checks for vulnerabilities.
+
+5. Pipeline rejects images that violate vulnerability policy.
+
+6. Approved images are signed using Cosign.
+
+7. Signed images are pushed to a private container registry.
+
+8. Kubernetes admission control verifies image security requirements.
+
+9. Approved workloads are deployed.
+
+
+
+## 4. Image Hardening Standards
+
+
+
+- Use multi-stage builds to separate build tools from runtime dependencies.
+
+- Prefer minimal or distroless runtime images.
+
+- Avoid unnecessary packages and utilities.
+
+- Run applications as non-root users.
+
+- Pin base image versions and preferably use immutable digests.
+
+- Do not store passwords, API keys, or tokens inside Dockerfiles.
+
+- Use `.dockerignore` to exclude unnecessary files.
+
+- Use deterministic and reproducible build practices where possible.
+
+
+
+## 5. Vulnerability Scanning
+
+
+
+Tool: Trivy
+
+
+
+The pipeline scans container images for known vulnerabilities.
+
+
+
+Policy:
+
+
+
+- Critical vulnerabilities: Fail the pipeline.
+
+- High vulnerabilities: Block admission unless an explicitly documented exception is approved.
+
+- Medium and Low vulnerabilities: Record and track for remediation.
+
+- Re-scan images regularly as vulnerability databases change.
+
+
+
+## 6. Image Signing
+
+
+
+Tool: Cosign
+
+
+
+Approved images must be signed before deployment.
+
+
+
+Signing process:
+
+
+
+1. Build and scan the image.
+
+2. Push the approved image to the registry.
+
+3. Sign the immutable image digest using Cosign.
+
+4. Store the signature with the registry artifact.
+
+5. Verify the signature before allowing deployment.
+
+
+
+Example signing command:
+
+
+
+    cosign sign --key cosign.key registry.example.com/finserv/payment-gateway@sha256:IMAGE_DIGEST
+
+
+
+Example verification command:
+
+
+
+    cosign verify --key cosign.pub registry.example.com/finserv/payment-gateway@sha256:IMAGE_DIGEST
+
+
+
+These are illustrative commands. Replace the registry, image digest, and key paths with actual values.
+
+
+
+## 7. Kubernetes Admission Control
+
+
+
+Admission control must enforce:
+
+
+
+- Images must originate from approved registries.
+
+- Images must use immutable digest references.
+
+- Images must have valid signatures from trusted signing identities.
+
+- Images with prohibited vulnerability findings must not be deployed.
+
+- Exceptions must be documented and approved.
+
+
+
+Policy implementation will use Kyverno or OPA Gatekeeper.
+
+
+
+## 8. Pipeline Failure Handling
+
+
+
+| Security stage | Failure action |
+
+|---|---|
+
+| Static analysis | Stop pipeline and report findings |
+
+| Image build | Stop pipeline and report build error |
+
+| Trivy scan | Reject images with Critical vulnerabilities |
+
+| Image signing | Stop pipeline if signing fails |
+
+| Signature verification | Reject unverified images |
+
+| Admission control | Deny non-compliant workloads |
+
+
+
+Every failure must produce a notification, preserve relevant logs, and identify the remediation required.
+
+
+
+## 9. Security Tools
+
+
+
+| Tool | Purpose |
+
+|---|---|
+
+| Docker | Container image building |
+
+| Trivy | Vulnerability scanning |
+
+| Cosign | Image signing and verification |
+
+| Kyverno or Gatekeeper | Kubernetes admission control |
+
+| Private OCI registry | Storage of approved images |
+
+
+
+## 10. Implementation Status
+
+
+
+This document defines the intended security pipeline.
+
+
+
+Actual registry integration, CI/CD execution, image signing, and admission enforcement must be tested separately before being marked operational.

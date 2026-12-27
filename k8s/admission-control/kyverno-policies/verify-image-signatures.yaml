@@ -1,0 +1,61 @@
+
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: verify-application-image-signatures
+spec:
+  spec:
+  validationActions:
+    - Audit
+
+  validationConfigurations:
+    mutateDigest: false
+    required: true
+    verifyDigest: true
+
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values:
+            - dev-customer
+            - dev-payments
+            - dev-platform
+            - dev-risk
+            - staging-customer
+            - staging-payments
+            - staging-platform
+            - staging-risk
+            - prod-customer
+            - prod-payments
+            - prod-platform
+            - prod-risk
+    resourceRules:
+      - apiGroups:
+          - ""
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - pods
+
+  attestors:
+    - name: cosign
+      cosign:
+        key:
+          data: |
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEdEcvOlCoasT0hdWMOd89Zb2OtSjh
+            QMJh/eLkd3Jxl4ieabshvFmWxPx8rYO3n8bKYa6ZvYsHnb6WJgGpzqyihg==
+            -----END PUBLIC KEY-----
+
+  validations:
+    - expression: >-
+        images.containers.map(
+          image,
+          verifyImageSignatures(image, [attestors.cosign])
+        ).all(result, result > 0)
+      message: "Application container images must have a valid Cosign signature."

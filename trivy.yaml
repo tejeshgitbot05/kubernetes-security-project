@@ -1,0 +1,14 @@
+# Trivy container image vulnerability scanning configuration
+
+scan:
+  scanners:
+    - vuln
+
+severity:
+  - CRITICAL
+
+ignore-unfixed: false
+
+exit-code: 1
+
+format: table
