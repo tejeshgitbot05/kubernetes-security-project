@@ -2,25 +2,20 @@
 
 
 
-## 1. Scan Details
+## 1\. Scan Details
 
 
 
-- Tool: Trivy 0.77.0
-
-- Image: nginxinc/nginx-unprivileged:stable
-
-- Operating system: Debian 13.7
-
-- Scan date: 2026-12-27
-
-- Configuration: trivy.yaml
-
-- Report: nginx-stable-scan.json
+* Tool: Trivy 0.77.0
+* Image: nginxinc/nginx-unprivileged:stable
+* Operating system: Debian 13.7
+* Scan date: 2026-12-27
+* Configuration: trivy.yaml
+* Report: nginx-stable-scan.json
 
 
 
-## 2. Scan Result
+## 2\. Scan Result
 
 
 
@@ -42,23 +37,19 @@ Total Critical vulnerabilities: 2
 
 
 
-## 3. Remediation Investigation
+## 3\. Remediation Investigation
 
 
 
-- A Debian repository update was available for libbrotli1.
-
-- A temporary container successfully installed the fixed Brotli package.
-
-- The original image remained unchanged.
-
-- The configured Debian repositories did not offer a newer libxml2 package during the investigation.
-
-- No vulnerability exception has been approved.
+* A Debian repository update was available for libbrotli1.
+* A temporary container successfully installed the fixed Brotli package.
+* The original image remained unchanged.
+* The configured Debian repositories did not offer a newer libxml2 package during the investigation.
+* No vulnerability exception has been approved.
 
 
 
-## 4. Security Decision
+## 4\. Security Decision
 
 
 
@@ -70,7 +61,7 @@ The image must not be signed or deployed until all Critical findings are resolve
 
 
 
-## 5. Evidence
+## 5\. Evidence
 
 
 
@@ -82,7 +73,7 @@ docs/security/image-security/nginx-stable-scan.json
 
 
 
-## 6. Implementation Status
+## 6\. Implementation Status
 
 
 
@@ -103,3 +94,47 @@ Image approval: Rejected.
 
 
 Image signing: Not performed.
+
+
+
+\## Updated HIGH and CRITICAL Severity Gate Test
+
+
+
+Date: 2026-12-29
+
+
+
+Image: nginxinc/nginx-unprivileged:stable
+
+
+
+Trivy configuration:
+
+\- HIGH severity: enabled
+
+\- CRITICAL severity: enabled
+
+\- Ignore unfixed: false
+
+\- Exit code on findings: 1
+
+
+
+Scan results:
+
+\- Total vulnerabilities: 154
+
+\- HIGH: 152
+
+\- CRITICAL: 2
+
+
+
+Gate validation:
+
+\- PowerShell LASTEXITCODE: 1
+
+\- Result: FAILED as expected.
+
+\- Conclusion: Trivy correctly returns a non-zero exit code when HIGH or CRITICAL vulnerabilities are detected.

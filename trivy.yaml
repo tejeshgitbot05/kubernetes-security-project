@@ -5,6 +5,7 @@ scan:
     - vuln
 
 severity:
+  - HIGH
   - CRITICAL
 
 ignore-unfixed: false
