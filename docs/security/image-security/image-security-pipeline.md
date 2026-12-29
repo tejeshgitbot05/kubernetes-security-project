@@ -237,3 +237,33 @@ This document defines the intended security pipeline.
 
 
 Actual registry integration, CI/CD execution, image signing, and admission enforcement must be tested separately before being marked operational.
+
+
+## Cosign and Kyverno Signature Verification Test
+
+### Test Environment
+- Registry: Docker Hub
+- Repository: tejeshdocker05/kyverno-signature-test
+- Image digest: sha256:b7f3d86d6e84fc17718c48bcde1450807faa2d56704205c697b4bd5df7b9e29f
+- Signature tool: Cosign
+- Admission policy: Kyverno ImageValidatingPolicy
+- Test namespace: dev-platform
+
+### Signed Image Test
+- Generated a new Cosign key pair.
+- Updated the Kyverno policy with the corresponding public key.
+- Signed the image using the Cosign private key.
+- Verified the signature locally using the public key.
+- Kyverno PolicyReport result: PASS.
+- Message: success.
+- Errors: 0.
+- Failures: 0.
+
+### Unsigned Image Test
+- Tested an unsigned image digest.
+- Kyverno PolicyReport result: FAIL.
+- Message: no signatures found.
+
+### Implementation Status
+Cosign signing and Kyverno signature verification were successfully tested.
+The policy currently uses Audit mode. Enforce-mode blocking has not yet been validated.
