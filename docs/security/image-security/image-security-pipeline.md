@@ -267,3 +267,55 @@ Actual registry integration, CI/CD execution, image signing, and admission enfor
 ### Implementation Status
 Cosign signing and Kyverno signature verification were successfully tested.
 The policy currently uses Audit mode. Enforce-mode blocking has not yet been validated.
+
+## 11. Final Sample Image Build and Runtime Validation
+
+### Build Details
+- Image: finserv-secure-sample:day7
+- Build method: Docker multi-stage build
+- Build result: Successful
+- Runtime base image: nginxinc/nginx-unprivileged:mainline
+- Builder image: debian:trixie-slim
+- Image ID: sha256:a38e720ec17f2fc7defa3aa06ba399554fe56334bcda1bc03ae7be5f5b5f6290
+- Configured container user: 101
+
+### Package Reduction
+The following unused packages were removed:
+- libxml2
+- libxslt1.1
+- nginx-module-xslt
+- nginx-module-njs
+
+NGINX configuration validation:
+- Result: PASSED
+
+### Vulnerability Scan
+- Tool: Trivy 0.77.0
+- Scan date: 2026-12-30
+- Operating system: Debian 13.8
+- Packages scanned: 144
+- Total vulnerabilities: 76
+- HIGH: 76
+- CRITICAL: 0
+
+Security gate:
+- Result: FAILED
+- Reason: 76 HIGH vulnerabilities remain.
+
+### Runtime Validation
+- Container startup: PASSED
+- HTTP response: 200 OK
+- Non-root execution: PASSED
+- Runtime UID: 101
+- Application content verification: PASSED
+
+### Final Security Assessment
+The sample image builds and runs successfully.
+The Critical vulnerability count has been reduced to zero.
+
+However, the image does not pass the configured HIGH and CRITICAL vulnerability gate.
+
+Production approval remains pending further vulnerability remediation.
+
+Cosign and Kyverno signature verification have been tested separately.
+Kyverno Enforce-mode blocking remains unvalidated.

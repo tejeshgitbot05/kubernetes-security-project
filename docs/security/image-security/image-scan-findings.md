@@ -97,44 +97,78 @@ Image signing: Not performed.
 
 
 
-\## Updated HIGH and CRITICAL Severity Gate Test
+\## 7. Updated Sample Image Scan – 2026-12-30
 
 
 
-Date: 2026-12-29
+Image: finserv-secure-sample:day7
 
 
 
-Image: nginxinc/nginx-unprivileged:stable
+Tool: Trivy 0.77.0
 
 
 
-Trivy configuration:
-
-\- HIGH severity: enabled
-
-\- CRITICAL severity: enabled
-
-\- Ignore unfixed: false
-
-\- Exit code on findings: 1
+Operating System: Debian 13.8
 
 
 
-Scan results:
-
-\- Total vulnerabilities: 154
-
-\- HIGH: 152
-
-\- CRITICAL: 2
+Packages scanned: 144
 
 
 
-Gate validation:
+Scan Results:
 
-\- PowerShell LASTEXITCODE: 1
+\- Total vulnerabilities: 76
 
-\- Result: FAILED as expected.
+\- HIGH: 76
 
-\- Conclusion: Trivy correctly returns a non-zero exit code when HIGH or CRITICAL vulnerabilities are detected.
+\- CRITICAL: 0
+
+
+
+Remediation:
+
+\- Removed nginx-module-xslt.
+
+\- Removed nginx-module-njs.
+
+\- Removed libxslt1.1.
+
+\- Removed libxml2.
+
+\- NGINX configuration validation successful.
+
+\- Rebuilt the sample Docker image successfully.
+
+
+
+Security Gate:
+
+\- HIGH severity: enabled.
+
+\- CRITICAL severity: enabled.
+
+\- Ignore unfixed: false.
+
+\- Exit code on findings: 1.
+
+\- Result: FAILED because 76 HIGH vulnerabilities remain.
+
+
+
+Security Decision:
+
+\- Critical vulnerability count reduced to zero.
+
+\- Image is not approved for deployment.
+
+\- Further vulnerability remediation is required.
+
+
+
+Evidence:
+
+\- JSON report: nginx-stable-scan.json
+
+\- Scan date: 2026-12-30

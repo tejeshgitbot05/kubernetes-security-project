@@ -14,4 +14,9 @@ node_modules/
 npm-debug.log*
 Dockerfile*
 docker-compose*
+
+
 README.md
+!Dockerfiles/
+!Dockerfiles/sample-app/
+!Dockerfiles/sample-app/index.html
