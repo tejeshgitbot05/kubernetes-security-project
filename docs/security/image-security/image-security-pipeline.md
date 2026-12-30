@@ -416,3 +416,56 @@ The temporary test Pod was deleted after evidence collection.
 
 Init-container evaluation has therefore been demonstrated. Ephemeral-container evaluation has not yet been independently tested.
 
+
+## 16. Remediated Alpine Image Build and Validation
+
+### Image Build
+- Image: finserv-secure-sample:day7-alpine
+- Runtime base: nginx/nginx-unprivileged:stable-alpine3.24
+- Runtime base digest: sha256:b9d79d7aac95e04034fa9db151ec63d82bf3f9dd5fdeca24407901e1e9ff8509
+- Build method: Multi-stage Docker build
+- Builder: debian:trixie-slim
+- Runtime operating system: Alpine 3.24.4
+- Runtime user: UID 101 (nginx)
+- Container port: 8080
+
+### Vulnerability Remediation
+The initial Alpine candidate scan identified three HIGH-severity BusyBox CVEs affecting busybox, busybox-binsh and ssl_client.
+
+The image build was updated to install the patched Alpine packages:
+- busybox: 1.37.0-r31 to 1.37.0-r35
+- busybox-binsh: 1.37.0-r31 to 1.37.0-r35
+- ssl_client: 1.37.0-r31 to 1.37.0-r35
+
+The rebuilt image was scanned using Trivy 0.77.0 and the project trivy.yaml configuration.
+
+Result:
+- HIGH: 0
+- CRITICAL: 0
+- Scan report: nginx-alpine-remediated-scan.json
+
+This result applies to the configured HIGH and CRITICAL OS-package vulnerability scan.
+
+### Runtime Validation
+- Container startup: successful
+- HTTP request to localhost:8082: 200 OK
+- Expected FinServ Digital HTML content: verified
+- Runtime identity: uid=101(nginx), gid=101(nginx)
+- NGINX configuration test: successful
+
+### Updated SBOM
+- Tool: Syft 1.58.0
+- Format: CycloneDX JSON
+- Image: finserv-secure-sample:day7-alpine
+- Packages: 70
+- Executables: 124
+- File metadata locations: 1,208
+- File digests: 1,208
+- Output: finserv-secure-sample-alpine-sbom.cdx.json
+
+### Assessment
+The Alpine sample image passed the configured HIGH and CRITICAL OS-package vulnerability scan and the recorded runtime checks.
+
+The original Debian scan and SBOM remain historical evidence for the earlier image. They must not be used as scan or SBOM evidence for the Alpine image.
+
+The Alpine image is a validated sample candidate. Production admission enforcement and complete CI/CD integration remain separate validation tasks.

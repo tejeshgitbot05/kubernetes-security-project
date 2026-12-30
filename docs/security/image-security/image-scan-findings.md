@@ -172,3 +172,59 @@ Evidence:
 \- JSON report: nginx-stable-scan.json
 
 \- Scan date: 2026-12-30
+
+## 8. Remediated Alpine Sample Image Scan - 2026-12-30
+
+Image: finserv-secure-sample:day7-alpine
+
+Base image: nginx/nginx-unprivileged:stable-alpine3.24
+
+Base image digest: sha256:b9d79d7aac95e04034fa9db151ec63d82bf3f9dd5fdeca24407901e1e9ff8509
+
+Tool: Trivy 0.77.0
+
+Operating System: Alpine 3.24.4
+
+Scan Results:
+
+- HIGH: 0
+- CRITICAL: 0
+- Scope: OS-package vulnerabilities selected by trivy.yaml.
+- Result: No HIGH or CRITICAL OS-package findings.
+
+Remediation:
+
+- Replaced the Debian-based NGINX runtime with the unprivileged Alpine image.
+- Updated busybox, busybox-binsh and ssl_client from 1.37.0-r31 to 1.37.0-r35.
+- Pinned the runtime base image by digest.
+- Retained the multi-stage build.
+- Retained non-root execution using UID 101.
+
+Runtime Validation:
+
+- Container started successfully.
+- HTTP response: 200 OK.
+- Expected FinServ Digital HTML content returned.
+- Container identity: uid=101(nginx), gid=101(nginx).
+- NGINX configuration test: successful.
+- Container port: 8080.
+
+SBOM:
+
+- Format: CycloneDX JSON.
+- Packages: 70.
+- Executables: 124.
+- File metadata locations: 1,208.
+- File digests: 1,208.
+- File: finserv-secure-sample-alpine-sbom.cdx.json.
+
+Evidence:
+
+- JSON report: nginx-alpine-remediated-scan.json
+- SBOM: finserv-secure-sample-alpine-sbom.cdx.json
+
+Security Decision:
+
+- The Alpine candidate has no HIGH or CRITICAL OS-package findings under the configured scan.
+- This result does not establish that all vulnerability severities or non-OS components are free of vulnerabilities.
+- Final deployment approval remains subject to the remaining image and admission-control validation.

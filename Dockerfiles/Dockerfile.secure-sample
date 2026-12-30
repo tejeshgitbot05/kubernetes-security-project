@@ -7,17 +7,15 @@ COPY Dockerfiles/sample-app/index.html ./index.html
 
 RUN mkdir -p /output && cp index.html /output/index.html
 
-# Stage 2: Non-root NGINX runtime
-FROM nginxinc/nginx-unprivileged:mainline
+# Stage 2: Security-hardened, non-root NGINX Alpine runtime
+FROM nginx/nginx-unprivileged:stable-alpine3.24@sha256:b9d79d7aac95e04034fa9db151ec63d82bf3f9dd5fdeca24407901e1e9ff8509
 
 USER root
 
-# Apply available Debian security and package updates
-RUN apt-get update \
-    && apt-get upgrade -y \
-    && apt-get remove -y nginx-module-xslt libxslt1.1 libxml2 \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+# Apply available Alpine security updates
+RUN apk update \
+    && apk upgrade busybox busybox-binsh ssl_client \
+    && rm -rf /var/cache/apk/*
 
 COPY --from=builder /output/index.html /usr/share/nginx/html/index.html
 
