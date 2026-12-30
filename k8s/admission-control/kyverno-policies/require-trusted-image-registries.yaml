@@ -38,7 +38,11 @@ spec:
 
   validations:
     - expression: >-
-        object.spec.containers.all(container,
+        (
+          object.spec.containers +
+          (has(object.spec.initContainers) ? object.spec.initContainers : []) +
+          (has(object.spec.ephemeralContainers) ? object.spec.ephemeralContainers : [])
+        ).all(container,
           container.image.startsWith("docker.io/") ||
           container.image.startsWith("index.docker.io/") ||
           (

@@ -319,3 +319,100 @@ Production approval remains pending further vulnerability remediation.
 
 Cosign and Kyverno signature verification have been tested separately.
 Kyverno Enforce-mode blocking remains unvalidated.
+## 12. Trusted Registry Admission Policy Test
+
+### Test Environment
+- Kubernetes context: kind-finserv-platform-calico
+- Admission controller: Kyverno 1.20.0
+- Policy: require-trusted-image-registries
+- Test namespace: dev-customer
+- Validation mode: Audit
+
+### Test Execution
+An untrusted image from GitHub Container Registry was submitted:
+
+- Image: ghcr.io/example/test:latest
+- Pod: registry-audit-test
+- Pod creation result: Admitted
+
+### Kyverno PolicyReport Evidence
+- Trusted registry policy: FAIL
+- Policy message: Application images must come from the trusted Docker Hub registry.
+- Signature policy: FAIL
+- Signature message: Image does not have a digest.
+- Total failures: 2
+
+### Assessment
+Kyverno detected both policy violations in its background scan.
+The Pod was admitted because the policies are configured in Audit mode.
+The temporary test Pod was subsequently deleted.
+
+This test demonstrates policy detection, not Enforce-mode admission blocking.
+
+## 13. Software Bill of Materials (SBOM)
+
+### SBOM Generation
+- Tool: Syft 1.58.0
+- Image: finserv-secure-sample:day7
+- Format: CycloneDX JSON
+- Output file: docs/security/image-security/finserv-secure-sample-sbom.cdx.json
+- Packages identified: 159
+- Executables identified: 821
+
+The generated SBOM records software components and associated metadata for the sample container image.
+
+The SBOM must be retained alongside the corresponding image build and scan evidence.
+
+
+## 14. Security Pipeline Failure and Remediation Matrix
+
+| Pipeline stage | Tool | Failure condition | Failure action | Notification | Remediation |
+|---|---|---|---|---|---|
+| Source analysis | Static analysis tool | Security or code-quality violations | Stop pipeline | CI/CD notification | Fix reported source-code issues |
+| Unit and integration tests | Test framework | Test failures | Stop pipeline | CI/CD test report | Correct code and rerun tests |
+| Container build | Docker | Build failure or invalid configuration | Stop pipeline | Build logs and CI/CD notification | Correct Dockerfile or build configuration |
+| Vulnerability scanning | Trivy | HIGH or CRITICAL vulnerabilities | Fail security gate | Publish scan report and notify development team | Upgrade or remove vulnerable packages and rescan |
+| SBOM generation | Syft | SBOM generation failure | Stop release pipeline | CI/CD notification | Correct image access or generation errors |
+| Image signing | Cosign | Signing failure | Stop release pipeline | CI/CD notification | Verify signing configuration and credentials |
+| Signature verification | Kyverno and Cosign | Missing or invalid image signature | Detect in Audit; deny only after validated Enforce configuration | PolicyReport and security notification | Sign the approved image and verify its digest |
+| Registry validation | Kyverno | Image from an unapproved registry | Detect in Audit; deny only after validated Enforce configuration | PolicyReport and security notification | Move image to an approved registry |
+| Deployment validation | Kubernetes and Kyverno | Admission policy violation | Follow configured admission action | Deployment and policy event | Correct the manifest or obtain an approved exception |
+| Post-deployment validation | Health checks and monitoring | Application health-check failure | Trigger investigation and rollback procedure where configured | Operations alert | Investigate, restore service and verify recovery |
+
+### Implementation Notes
+
+- Trivy HIGH and CRITICAL findings currently fail the configured vulnerability gate.
+- Syft SBOM generation has been completed for the sample image.
+- Cosign signing and signature verification have been tested.
+- Kyverno trusted-registry and signature policies currently operate in Audit mode.
+- Actual CI/CD notification integration and production rollback automation have not yet been demonstrated.
+- Enforce-mode admission blocking must be validated before claiming that non-compliant images are blocked.
+
+
+## 15. Init Container Trusted Registry Validation
+
+### Test Configuration
+- Policy: require-trusted-image-registries
+- Namespace: dev-customer
+- Validation mode: Audit
+- Main container: nginx:1.27
+- Init container: ghcr.io/example/test:latest
+
+### Observed Results
+- Pod admission: Allowed
+- Trusted registry policy: FAIL
+- Signature policy: FAIL
+- Evidence source: Kubernetes Pod events
+- Event reason: PolicyViolation
+
+Kyverno reported that the application image did not originate from the trusted Docker Hub registry.
+
+The signature policy also reported that the main container image did not have a digest reference.
+
+### Assessment
+The trusted-registry policy successfully evaluated the init-container image.
+The Pod was admitted because the policy uses Audit mode.
+The temporary test Pod was deleted after evidence collection.
+
+Init-container evaluation has therefore been demonstrated. Ephemeral-container evaluation has not yet been independently tested.
+
