@@ -1,0 +1,50 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-trusted-image-registries
+
+spec:
+  validationActions:
+    - Audit
+
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values:
+            - dev-customer
+            - dev-payments
+            - dev-platform
+            - dev-risk
+            - staging-customer
+            - staging-payments
+            - staging-platform
+            - staging-risk
+            - prod-customer
+            - prod-payments
+            - prod-platform
+            - prod-risk
+    resourceRules:
+      - apiGroups:
+          - ""
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - pods
+
+  validations:
+    - expression: >-
+        object.spec.containers.all(container,
+          container.image.startsWith("docker.io/") ||
+          container.image.startsWith("index.docker.io/") ||
+          (
+            !container.image.split('/')[0].contains('.') &&
+            !container.image.split('/')[0].contains(':') &&
+            container.image.split('/')[0] != "localhost"
+          )
+        )
+      message: "Application images must come from the trusted Docker Hub registry."

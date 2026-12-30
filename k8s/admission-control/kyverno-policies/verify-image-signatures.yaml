@@ -1,10 +1,9 @@
-
 apiVersion: policies.kyverno.io/v1
 kind: ImageValidatingPolicy
 metadata:
   name: verify-application-image-signatures
+
 spec:
-  spec:
   validationActions:
     - Audit
 
