@@ -1,0 +1,25 @@
+- rule: FinServ Suspicious Network Tool in Development
+  desc: Detect network reconnaissance and transfer utilities launched inside development workloads.
+  condition: >
+    spawned_process
+    and k8s.ns.name startswith "dev-"
+    and proc.name in (nmap, nc, netcat, ncat, socat, curl, wget)
+  output: >
+    FinServ alert: suspicious network utility executed
+    (user=%user.name command=%proc.cmdline process=%proc.name
+    namespace=%k8s.ns.name pod=%k8s.pod.name container=%container.name)
+  priority: WARNING
+  tags: [finserv, network, reconnaissance, development]
+
+- rule: FinServ Service Account Credential Read in Development
+  desc: Detect reads from the standard Kubernetes service-account credential directory in development workloads.
+  condition: >
+    open_read
+    and k8s.ns.name startswith "dev-"
+    and fd.name startswith "/var/run/secrets/kubernetes.io/serviceaccount/"
+  output: >
+    FinServ alert: service-account credential file read
+    (user=%user.name file=%fd.name process=%proc.name
+    command=%proc.cmdline namespace=%k8s.ns.name pod=%k8s.pod.name)
+  priority: WARNING
+  tags: [finserv, credentials, development]

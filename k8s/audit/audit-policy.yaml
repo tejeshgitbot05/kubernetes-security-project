@@ -1,0 +1,81 @@
+apiVersion: audit.k8s.io/v1
+kind: Policy
+
+omitStages:
+  - RequestReceived
+
+rules:
+  # Kubernetes Secrets
+  - level: Metadata
+    resources:
+      - group: ""
+        resources:
+          - secrets
+
+  # RBAC resources
+  - level: Metadata
+    resources:
+      - group: rbac.authorization.k8s.io
+        resources:
+          - roles
+          - rolebindings
+          - clusterroles
+          - clusterrolebindings
+
+  # Service accounts
+  - level: Metadata
+    resources:
+      - group: ""
+        resources:
+          - serviceaccounts
+
+  # Pods and pod subresources
+  - level: Metadata
+    resources:
+      - group: ""
+        resources:
+          - pods
+          - pods/exec
+          - pods/attach
+          - pods/portforward
+
+  # Deployments and ReplicaSets
+  - level: Metadata
+    resources:
+      - group: apps
+        resources:
+          - deployments
+          - replicasets
+
+  # NetworkPolicies
+  - level: Metadata
+    resources:
+      - group: networking.k8s.io
+        resources:
+          - networkpolicies
+
+  # Namespaces
+  - level: Metadata
+    resources:
+      - group: ""
+        resources:
+          - namespaces
+
+  # Authorization reviews
+  - level: Metadata
+    resources:
+      - group: authorization.k8s.io
+        resources:
+          - subjectaccessreviews
+          - selfsubjectaccessreviews
+          - selfsubjectrulesreviews
+
+  # Health checks
+  - level: None
+    nonResourceURLs:
+      - /healthz*
+      - /readyz*
+      - /livez*
+
+  # Default rule
+  - level: Metadata
